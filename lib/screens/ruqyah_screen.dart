@@ -118,16 +118,20 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
                   children: [
                     Icon(Icons.graphic_eq_rounded, color: accent, size: 18),
                     const SizedBox(width: 6),
-                    Text(
-                      AppStrings.pick(
-                        l,
-                        en: 'Select Qari (HTTPS Audio)',
-                        ur: 'قاری منتخب کریں',
-                        ar: 'اختر القارئ',
+                    Expanded(
+                      child: Text(
+                        AppStrings.pick(
+                          l,
+                          en: 'Select Qari (HTTPS Audio)',
+                          ur: 'قاری منتخب کریں',
+                          ar: 'اختر القارئ',
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: muted),
                       ),
-                      style: TextStyle(fontSize: 12, color: muted),
                     ),
-                    const Spacer(),
+                    const SizedBox(width: 6),
                     ActionChip(
                       label: Text('$_repeat×'),
                       onPressed: () {

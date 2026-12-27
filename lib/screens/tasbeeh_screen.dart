@@ -220,9 +220,14 @@ class _TasbeehScreenState extends State<TasbeehScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              AppStrings.navTasbeeh(l),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+            Expanded(
+              child: Text(
+                AppStrings.navTasbeeh(l),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style:
+                    const TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+              ),
             ),
             TextButton.icon(
               onPressed: _showAddCustomDialog,

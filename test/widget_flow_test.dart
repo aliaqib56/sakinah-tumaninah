@@ -103,6 +103,8 @@ void main() {
     expect(find.text('Regional Namaz Timings'), findsOneWidget);
     expect(find.text('Fajr'), findsOneWidget);
     expect(find.text('Maghrib'), findsOneWidget);
+    await tester.ensureVisible(find.text('Isha'));
+    expect(find.text('Isha'), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });

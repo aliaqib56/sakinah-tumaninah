@@ -280,8 +280,10 @@ class _QalbiScreenState extends State<QalbiScreen>
                   }).toList(),
                 ),
                 const SizedBox(height: 14),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 8,
                   children: [
                     FilledButton(
                       onPressed: _toggle,
@@ -289,7 +291,7 @@ class _QalbiScreenState extends State<QalbiScreen>
                         backgroundColor: AppTheme.gold,
                         foregroundColor: const Color(0xFF061B17),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 26,
+                          horizontal: 24,
                           vertical: 12,
                         ),
                       ),
@@ -309,7 +311,6 @@ class _QalbiScreenState extends State<QalbiScreen>
                               ),
                       ),
                     ),
-                    const SizedBox(width: 10),
                     OutlinedButton(
                       onPressed: () => _setMinutes(_selectedMinutes),
                       style: OutlinedButton.styleFrom(

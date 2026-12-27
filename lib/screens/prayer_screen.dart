@@ -157,39 +157,76 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ),
         const SizedBox(height: 12),
 
-        // Location & Privacy Card
+        // Compact Header Bar (City + GPS)
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Icon(Icons.location_on_outlined, color: accent, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$_city (${_lat.toStringAsFixed(2)}, ${_lng.toStringAsFixed(2)})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton.tonalIcon(
+                  onPressed: _locating ? null : _useCurrentRegion,
+                  icon: _locating
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.my_location_rounded, size: 16),
+                  label: Text(
+                    AppStrings.pick(l, en: 'GPS', ur: 'مقام', ar: 'موقعي'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10),
+
+        // Prayer Times Schedule immediately visible at the top
+        ...rows.map((r) {
+          final isNext = r.$1 == schedule.nextPrayer;
+          return Card(
+            color: isNext ? accent.withValues(alpha: 0.16) : null,
+            child: ListTile(
+              dense: true,
+              title: Text(
+                r.$2,
+                style: TextStyle(
+                  fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
+                  color: isNext ? accent : null,
+                ),
+              ),
+              trailing: Text(
+                fmt.format(r.$3),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
+                  color: isNext ? accent : null,
+                ),
+              ),
+            ),
+          );
+        }),
+        const SizedBox(height: 12),
+
+        // Region & Calculation Settings Card
         Card(
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.location_on_outlined, color: accent, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '$_city (${_lat.toStringAsFixed(2)}, ${_lng.toStringAsFixed(2)})',
-                        style: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    FilledButton.tonalIcon(
-                      onPressed: _locating ? null : _useCurrentRegion,
-                      icon: _locating
-                          ? const SizedBox(
-                              width: 14,
-                              height: 14,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.my_location_rounded, size: 16),
-                      label: Text(
-                        AppStrings.pick(l, en: 'GPS', ur: 'مقام', ar: 'موقعي'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   key: ValueKey('city_$_city'),
                   initialValue: CitiesData.presets.any((c) => c.name == _city)
@@ -307,32 +344,6 @@ class _PrayerScreenState extends State<PrayerScreen> {
             ),
           ),
         ),
-        const SizedBox(height: 12),
-
-        // Prayer Times Schedule
-        ...rows.map((r) {
-          final isNext = r.$1 == schedule.nextPrayer;
-          return Card(
-            color: isNext ? accent.withValues(alpha: 0.16) : null,
-            child: ListTile(
-              title: Text(
-                r.$2,
-                style: TextStyle(
-                  fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
-                  color: isNext ? accent : null,
-                ),
-              ),
-              trailing: Text(
-                fmt.format(r.$3),
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isNext ? FontWeight.w700 : FontWeight.w500,
-                  color: isNext ? accent : null,
-                ),
-              ),
-            ),
-          );
-        }),
       ],
     );
   }

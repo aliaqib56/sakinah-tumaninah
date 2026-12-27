@@ -75,21 +75,25 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.navAdhkar(l),
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w500,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.navAdhkar(l),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                Text(
-                  '$completed / ${_items.length} ${AppStrings.done(l)}',
-                  style: TextStyle(fontSize: 12, color: muted),
-                ),
-              ],
+                  Text(
+                    '$completed / ${_items.length} ${AppStrings.done(l)}',
+                    style: TextStyle(fontSize: 12, color: muted),
+                  ),
+                ],
+              ),
             ),
             TextButton(
               onPressed: _resetCurrentTab,

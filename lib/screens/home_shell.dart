@@ -121,6 +121,8 @@ class _HomeShellState extends State<HomeShell> {
         titleSpacing: 16,
         title: Text(
           AppStrings.appName(l),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w500,
