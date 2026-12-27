@@ -1,0 +1,61 @@
+name: Build Verified Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter stable
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android wrapper if missing (preserves lib/ & manifest)
+        run: |
+          if [ ! -f android/gradlew ]; then
+            cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml.bak
+            cp android/app/src/main/res/xml/network_security_config.xml /tmp/network_security_config.xml.bak
+            flutter create --platforms=android --org com.sakinahtumaninah.app --project-name sakinah_tumaninah .
+            mkdir -p android/app/src/main/res/xml
+            cp /tmp/AndroidManifest.xml.bak android/app/src/main/AndroidManifest.xml
+            cp /tmp/network_security_config.xml.bak android/app/src/main/res/xml/network_security_config.xml
+          fi
+
+      - name: Resolve dependencies & run static checks
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+
+      - name: Build release APK
+        run: flutter build apk --release --target-platform android-arm64,android-arm
+
+      - name: Generate SHA-256 integrity checksum
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk SakinahTumaninah-release.apk
+          sha256sum SakinahTumaninah-release.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload APK and Checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: SakinahTumaninah-Android-APK
+          path: |
+            SakinahTumaninah-release.apk
+            SHA256SUMS.txt
