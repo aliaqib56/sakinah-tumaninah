@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:just_audio/just_audio.dart';
 import '../core/app_storage.dart';
 import '../core/app_strings.dart';
 import '../core/app_theme.dart';
@@ -9,12 +8,14 @@ import '../services/audio_service.dart';
 
 class RuqyahScreen extends StatefulWidget {
   final AppLang lang;
-  final int initialTab;
+  final int requestedTab;
+  final int navNonce;
 
   const RuqyahScreen({
     super.key,
     required this.lang,
-    this.initialTab = 0,
+    this.requestedTab = 0,
+    this.navNonce = 0,
   });
 
   @override
@@ -22,10 +23,17 @@ class RuqyahScreen extends StatefulWidget {
 }
 
 class _RuqyahScreenState extends State<RuqyahScreen> {
-  late int _tab = widget.initialTab.clamp(0, 3);
+  late int _tab = widget.requestedTab.clamp(0, 3);
   int _repeat = 3;
   late String _qariId = AppStorage.selectedQariId;
-  bool _loading = false;
+
+  @override
+  void didUpdateWidget(covariant RuqyahScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.navNonce != oldWidget.navNonce) {
+      setState(() => _tab = widget.requestedTab.clamp(0, 3));
+    }
+  }
 
   QariOption get _selectedQari => RuqyahData.qaris.firstWhere(
         (q) => q.id == _qariId,
@@ -41,19 +49,17 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
 
   Future<void> _play(RuqyahItem item) async {
     final audio = AudioService.instance;
-    if (audio.currentItemId == item.id && audio.player.playing) {
+    if (audio.activeItemId.value == item.id && audio.playing.value) {
       await audio.stop();
-      if (mounted) setState(() {});
       return;
     }
-    setState(() => _loading = true);
     try {
       await audio.playRuqyahItem(
         item: item,
         qari: _selectedQari,
         repeatCount: _repeat,
       );
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -68,9 +74,15 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
           ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _selectQari(String qariId) async {
+    await AppStorage.setSelectedQariId(qariId);
+    if (AudioService.instance.playing.value) {
+      await AudioService.instance.stop();
+    }
+    if (mounted) setState(() => _qariId = qariId);
   }
 
   @override
@@ -79,6 +91,7 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
     final accent = AppTheme.accent(context);
     final soft = AppTheme.softText(context);
     final muted = AppTheme.mutedText(context);
+    final audio = AudioService.instance;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -132,7 +145,6 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
                   spacing: 8,
                   runSpacing: 6,
                   children: RuqyahData.qaris.map((q) {
-                    final selected = q.id == _qariId;
                     return ChoiceChip(
                       label: Text(
                         AppStrings.pick(
@@ -142,11 +154,8 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
                           ar: q.name.ar,
                         ),
                       ),
-                      selected: selected,
-                      onSelected: (_) async {
-                        await AppStorage.setSelectedQariId(q.id);
-                        setState(() => _qariId = q.id);
-                      },
+                      selected: q.id == _qariId,
+                      onSelected: (_) => _selectQari(q.id),
                     );
                   }).toList(),
                 ),
@@ -201,86 +210,137 @@ class _RuqyahScreenState extends State<RuqyahScreen> {
             ),
           )
         else
-          StreamBuilder<PlayerState>(
-            stream: AudioService.instance.player.playerStateStream,
-            builder: (context, snapshot) {
-              final isPlaying = snapshot.data?.playing ?? false;
-              return Column(
-                children: _items.map((item) {
-                  final active =
-                      AudioService.instance.currentItemId == item.id &&
-                          isPlaying;
-                  final hasAudio = item.surah != null && item.ayahs.isNotEmpty;
-                  return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      AppStrings.pick(
-                                        l,
-                                        en: item.title.en,
-                                        ur: item.title.ur,
-                                        ar: item.title.ar,
+          ValueListenableBuilder<String?>(
+            valueListenable: audio.loadingItemId,
+            builder: (context, loadingId, _) {
+              return ValueListenableBuilder<String?>(
+                valueListenable: audio.activeItemId,
+                builder: (context, activeId, _) {
+                  return ValueListenableBuilder<bool>(
+                    valueListenable: audio.playing,
+                    builder: (context, isPlaying, _) {
+                      return Column(
+                        children: _items.map((item) {
+                          final active = activeId == item.id && isPlaying;
+                          final loading = loadingId == item.id;
+                          final hasAudio =
+                              item.surah != null && item.ayahs.isNotEmpty;
+                          return Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              AppStrings.pick(
+                                                l,
+                                                en: item.title.en,
+                                                ur: item.title.ur,
+                                                ar: item.title.ar,
+                                              ),
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                color: active ? accent : null,
+                                              ),
+                                            ),
+                                            Text(
+                                              item.reference,
+                                              style: TextStyle(
+                                                fontSize: 11,
+                                                color: muted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w600,
-                                        color: active ? accent : null,
-                                      ),
-                                    ),
-                                    Text(
-                                      item.reference,
-                                      style:
-                                          TextStyle(fontSize: 11, color: muted),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (hasAudio)
-                                IconButton.filledTonal(
-                                  onPressed: _loading ? null : () => _play(item),
-                                  icon: Icon(
-                                    active
-                                        ? Icons.stop_rounded
-                                        : Icons.play_arrow_rounded,
+                                      if (hasAudio)
+                                        IconButton.filledTonal(
+                                          onPressed: loading
+                                              ? null
+                                              : () => _play(item),
+                                          icon: loading
+                                              ? const SizedBox(
+                                                  width: 18,
+                                                  height: 18,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                  ),
+                                                )
+                                              : Icon(
+                                                  active
+                                                      ? Icons.stop_rounded
+                                                      : Icons.play_arrow_rounded,
+                                                ),
+                                        )
+                                      else
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(99),
+                                            color:
+                                                accent.withValues(alpha: 0.12),
+                                          ),
+                                          child: Text(
+                                            AppStrings.pick(
+                                              l,
+                                              en: 'Dua',
+                                              ur: 'دعا',
+                                              ar: 'دعاء',
+                                            ),
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: accent,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Text(
-                            item.arabic,
-                            textAlign: TextAlign.right,
-                            textDirection: TextDirection.rtl,
-                            style: const TextStyle(fontSize: 22, height: 1.95),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            AppStrings.pick(
-                              l,
-                              en: item.note.en,
-                              ur: item.note.ur,
-                              ar: item.note.ar,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    item.arabic,
+                                    textAlign: TextAlign.right,
+                                    textDirection: TextDirection.rtl,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      height: 1.95,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    AppStrings.pick(
+                                      l,
+                                      en: item.note.en,
+                                      ur: item.note.ur,
+                                      ar: item.note.ar,
+                                    ),
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      color: soft,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              color: soft,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                          );
+                        }).toList(),
+                      );
+                    },
                   );
-                }).toList(),
+                },
               );
             },
           ),

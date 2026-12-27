@@ -47,8 +47,7 @@ class AdhkarData {
       ),
       arabic:
           'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',
-      transliteration:
-          'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah...',
+      transliteration: 'Asbahna wa asbahal-mulku lillah, wal-hamdu lillah...',
       meaning: LocalizedText(
         en: 'We have reached morning, and all dominion belongs to Allah.',
         ur: 'ہم نے صبح کی اور تمام بادشاہت اللہ ہی کے لیے ہے۔',
@@ -95,6 +94,25 @@ class AdhkarData {
       target: 1,
     ),
     AdhkarItem(
+      id: 'm_raditu',
+      title: LocalizedText(
+        en: 'Contentment in Faith',
+        ur: 'ایمان پر رضامندی کی دعا',
+        ar: 'الرضا بالله رباً',
+      ),
+      arabic:
+          'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا',
+      transliteration:
+          'Raditu billahi Rabba, wa bil-Islami dina, wa bi-Muhammadin ﷺ nabiyya.',
+      meaning: LocalizedText(
+        en: 'I am pleased with Allah as Lord, Islam as my faith, and Muhammad ﷺ as Prophet.',
+        ur: 'میں اللہ کے رب ہونے، اسلام کے دین ہونے اور محمد ﷺ کے نبی ہونے پر راضی ہوں۔',
+        ar: 'رضيت بالله رباً وبالإسلام ديناً وبمحمد ﷺ نبياً.',
+      ),
+      reference: 'Abu Dawud & Tirmidhi',
+      target: 3,
+    ),
+    AdhkarItem(
       id: 'm_hasbi',
       title: LocalizedText(
         en: 'Allah is Sufficient for Me',
@@ -130,6 +148,25 @@ class AdhkarData {
         ar: 'يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله.',
       ),
       reference: 'Al-Mustadrak',
+      target: 3,
+    ),
+    AdhkarItem(
+      id: 'm_adada',
+      title: LocalizedText(
+        en: 'Tasbeeh of Creation’s Count',
+        ur: 'مخلوقات کی تعداد کے برابر تسبیح',
+        ar: 'تسبيحٌ مضاعف الأجر',
+      ),
+      arabic:
+          'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ',
+      transliteration:
+          'SubhanAllahi wa bihamdihi, ‘adada khalqihi, wa rida nafsihi, wa zinata ‘arshihi, wa midada kalimatih.',
+      meaning: LocalizedText(
+        en: 'Glory and praise to Allah as many times as His creation and the weight of His Throne.',
+        ur: 'اللہ پاک ہے اپنی مخلوق کی تعداد، اپنی رضا، عرش کے وزن اور کلمات کی روشنائی کے برابر۔',
+        ar: 'سبحان الله وبحمده عدد خلقه ورضا نفسه وزنة عرشه ومداد كلماته.',
+      ),
+      reference: 'Sahih Muslim',
       target: 3,
     ),
     AdhkarItem(
@@ -241,22 +278,75 @@ class AdhkarData {
       reference: 'Abu Dawud',
       target: 3,
     ),
+    AdhkarItem(
+      id: 'e_sayyid',
+      title: LocalizedText(
+        en: 'Sayyidul Istighfar',
+        ur: 'سید الاستغفار',
+        ar: 'سيد الاستغفار',
+      ),
+      arabic:
+          'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+      transliteration: 'Allahumma Anta Rabbi la ilaha illa Anta...',
+      meaning: LocalizedText(
+        en: 'End the day with a forgiven, light, and peaceful heart.',
+        ur: 'دن کا اختتام بخشے ہوئے اور مطمئن دل کے ساتھ کریں۔',
+        ar: 'اختم يومك بقلب طاهر ومغفور.',
+      ),
+      reference: 'Sahih al-Bukhari',
+      target: 1,
+    ),
+    AdhkarItem(
+      id: 'e_hasbi',
+      title: LocalizedText(
+        en: 'Allah is Sufficient for Me',
+        ur: 'میرے لیے اللہ کافی ہے',
+        ar: 'حسبي الله',
+      ),
+      arabic:
+          'حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ ۖ عَلَيْهِ تَوَكَّلْتُ ۖ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ',
+      transliteration:
+          'Hasbiyallahu la ilaha illa Huwa, ‘alayhi tawakkaltu...',
+      meaning: LocalizedText(
+        en: 'Rest all worries with Allah before sleeping.',
+        ur: 'سونے سے پہلے ہر فکر اللہ کے سپرد کر دیں۔',
+        ar: 'فوّض أمرك لله قبل النوم.',
+      ),
+      reference: 'At-Tawbah 9:129',
+      target: 7,
+    ),
+    AdhkarItem(
+      id: 'e_subhan',
+      title: LocalizedText(
+        en: 'SubhanAllahi wa bihamdihi',
+        ur: 'سبحان اللہ وبحمدہ',
+        ar: 'سبحان الله وبحمده',
+      ),
+      arabic: 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+      transliteration: 'SubhanAllahi wa bihamdihi.',
+      meaning: LocalizedText(
+        en: 'Glory be to Allah and praise Him.',
+        ur: 'اللہ پاک ہے اور تمام تعریفیں اسی کے لیے ہیں۔',
+        ar: 'سبحان الله وبحمده.',
+      ),
+      reference: 'Sahih Muslim',
+      target: 100,
+    ),
   ];
 
   static const List<AdhkarItem> peace = [
     AdhkarItem(
       id: 'p_hazan',
       title: LocalizedText(
-        en: 'Relief from Anxiety & Sadness',
-        ur: 'پریشانی اور غم سے نجات',
+        en: 'Relief from Anxiety & Depression',
+        ur: 'پریشانی، غم اور ذہنی دباؤ سے نجات',
         ar: 'دعاء الهم والحزن',
       ),
       arabic:
-          'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
-      transliteration:
-          'Allahumma inni a’udhu bika minal-hammi wal-hazan...',
+          'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+      transliteration: 'Allahumma inni a’udhu bika minal-hammi wal-hazan...',
       meaning: LocalizedText(
-        en: 'O Allah, I seek refuge in You from anxiety, grief, and heavy burdens.',
+        en: 'O Allah, I seek refuge in You from worry, grief, weakness, and heavy burdens.',
         ur: 'یا اللہ، میں فکر، غم، کمزوری اور بوجھ سے تیری پناہ مانگتا ہوں۔',
         ar: 'اللهم إني أعوذ بك من الهم والحزن وثقل الدَّين.',
       ),
@@ -281,6 +371,23 @@ class AdhkarData {
       ),
       reference: 'Al-Anbiya 21:87',
       target: 40,
+    ),
+    AdhkarItem(
+      id: 'p_sharh',
+      title: LocalizedText(
+        en: 'With Hardship Comes Ease',
+        ur: 'بیشک مشکل کے ساتھ آسانی ہے',
+        ar: 'إن مع العسر يسراً',
+      ),
+      arabic: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',
+      transliteration: 'Fa inna ma’al-‘usri yusra, inna ma’al-‘usri yusra.',
+      meaning: LocalizedText(
+        en: 'Allah’s gentle promise: relief surrounds every hardship twice over.',
+        ur: 'اللہ کا وعدہ: ہر ایک تنگی کے ساتھ دو آسانیاں ہیں۔',
+        ar: 'وعد الله لعباده بأن اليسر ملازم للعسر.',
+      ),
+      reference: 'Ash-Sharh 94:5–6',
+      target: 7,
     ),
     AdhkarItem(
       id: 'p_rahmat',
@@ -317,6 +424,25 @@ class AdhkarData {
       ),
       reference: 'Aal-Imran 3:173',
       target: 33,
+    ),
+    AdhkarItem(
+      id: 'p_sahla',
+      title: LocalizedText(
+        en: 'Making Difficult Tasks Easy',
+        ur: 'مشکل کو آسان کرنے کی دعا',
+        ar: 'دعاء تيسير الأمور',
+      ),
+      arabic:
+          'اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا',
+      transliteration:
+          'Allahumma la sahla illa ma ja’altahu sahla, wa Anta taj’alul-hazna idha shi’ta sahla.',
+      meaning: LocalizedText(
+        en: 'Nothing is easy except what You make easy, and You soften even deep sorrow.',
+        ur: 'کوئی کام آسان نہیں مگر جسے تو آسان کر دے، اور تو غم و مشکل کو بھی آسان بنا دیتا ہے۔',
+        ar: 'اللهم لا سهل إلا ما جعلته سهلاً.',
+      ),
+      reference: 'Sahih Ibn Hibban',
+      target: 3,
     ),
   ];
 }

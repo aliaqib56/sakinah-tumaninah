@@ -28,12 +28,18 @@ class AppStrings {
         ar: 'سَكِينَة وَطُمَأْنِينَة',
       );
 
-  static String navHome(AppLang l) => pick(l, en: 'Home', ur: 'ہوم', ar: 'الرئيسية');
-  static String navNamaz(AppLang l) => pick(l, en: 'Namaz', ur: 'نماز', ar: 'الصلاة');
-  static String navAdhkar(AppLang l) => pick(l, en: 'Adhkar', ur: 'اذکار', ar: 'الأذكار');
-  static String navRuqyah(AppLang l) => pick(l, en: 'Ruqyah', ur: 'رقیہ', ar: 'الرقية');
-  static String navTasbeeh(AppLang l) => pick(l, en: 'Tasbeeh', ur: 'تسبیح', ar: 'التسبيح');
-  static String navQalbi(AppLang l) => pick(l, en: 'Qalbi', ur: 'ذکرِ قلبی', ar: 'قلبي');
+  static String navHome(AppLang l) =>
+      pick(l, en: 'Home', ur: 'ہوم', ar: 'الرئيسية');
+  static String navNamaz(AppLang l) =>
+      pick(l, en: 'Namaz', ur: 'نماز', ar: 'الصلاة');
+  static String navAdhkar(AppLang l) =>
+      pick(l, en: 'Adhkar', ur: 'اذکار', ar: 'الأذكار');
+  static String navRuqyah(AppLang l) =>
+      pick(l, en: 'Ruqyah', ur: 'رقیہ', ar: 'الرقية');
+  static String navTasbeeh(AppLang l) =>
+      pick(l, en: 'Tasbeeh', ur: 'تسبیح', ar: 'التسبيح');
+  static String navQalbi(AppLang l) =>
+      pick(l, en: 'Qalbi', ur: 'ذکرِ قلبی', ar: 'قلبي');
 
   static String greeting(AppLang l) =>
       pick(l, en: 'Assalamu Alaikum', ur: 'السلام علیکم', ar: 'السلام عليكم');
@@ -59,8 +65,10 @@ class AppStrings {
         ar: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾ (الرعد ١٣:٢٨)',
       );
 
-  static String morning(AppLang l) => pick(l, en: 'Morning', ur: 'صبح', ar: 'الصباح');
-  static String evening(AppLang l) => pick(l, en: 'Evening', ur: 'شام', ar: 'المساء');
+  static String morning(AppLang l) =>
+      pick(l, en: 'Morning', ur: 'صبح', ar: 'الصباح');
+  static String evening(AppLang l) =>
+      pick(l, en: 'Evening', ur: 'شام', ar: 'المساء');
   static String peace(AppLang l) =>
       pick(l, en: 'Peace & Relief', ur: 'سکون و تسلی', ar: 'السكينة');
 

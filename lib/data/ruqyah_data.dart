@@ -139,6 +139,22 @@ class RuqyahData {
         ar: 'دعاء نبوي صحيح للرقية من العين والحسد.',
       ),
     ),
+    RuqyahItem(
+      id: 're_kalimat',
+      title: LocalizedText(
+        en: 'Prophetic Shield for Self & Family',
+        ur: 'نظرِ بد سے حفاظت کی نبوی دعا',
+        ar: 'التعويذة النبوية من العين',
+      ),
+      reference: 'Sahih al-Bukhari',
+      arabic:
+          'أُعِيذُكَ بِكَلِمَاتِ اللَّهِ التَّامَّةِ مِنْ كُلِّ شَيْطَانٍ وَهَامَّةٍ، وَمِنْ كُلِّ عَيْنٍ لَامَّةٍ',
+      note: LocalizedText(
+        en: 'The Prophet ﷺ sought this refuge for Hasan and Husayn (رضي الله عنهما).',
+        ur: 'نبی کریم ﷺ حسن و حسین رضی اللہ عنہما پر یہی دعا پڑھ کر دم فرماتے تھے۔',
+        ar: 'كان النبي ﷺ يعوّذ بها الحسن والحسين رضي الله عنهما.',
+      ),
+    ),
   ];
 
   static const List<RuqyahItem> sihrTafreeq = [
@@ -215,6 +231,24 @@ class RuqyahData {
       ayahs: [69],
     ),
     RuqyahItem(
+      id: 'rt_kafirun',
+      title: LocalizedText(
+        en: 'Surah Al-Kafirun & Al-Ikhlas',
+        ur: 'سورۃ الکافرون و سورۃ الاخلاص',
+        ar: 'سورة الكافرون والإخلاص',
+      ),
+      reference: 'Surahs 109 & 112',
+      arabic:
+          'قُلْ يَا أَيُّهَا الْكَافِرُونَ ۝ ... قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',
+      note: LocalizedText(
+        en: 'Pure Tawheed cuts off every tie of sorcery and fear.',
+        ur: 'خالص توحید ہر قسم کے جادو اور خوف کو کاٹ دیتی ہے۔',
+        ar: 'التوحيد الخالص يقطع كل تعلق بالسحر.',
+      ),
+      surah: 112,
+      ayahs: [1, 2, 3, 4],
+    ),
+    RuqyahItem(
       id: 'rt_falaq',
       title: LocalizedText(
         en: 'Surah Al-Falaq',
@@ -251,6 +285,24 @@ class RuqyahData {
   ];
 
   static const List<RuqyahItem> shifa = [
+    RuqyahItem(
+      id: 'rs_fath',
+      title: LocalizedText(
+        en: 'Ayat-us-Sakina (Tranquility)',
+        ur: 'آیتِ سکینہ (دل کا اطمینان)',
+        ar: 'آية السكينة',
+      ),
+      reference: 'Al-Fath 48:4',
+      arabic:
+          'هُوَ الَّذِي أَنْزَلَ السَّكِينَةَ فِي قُلُوبِ الْمُؤْمِنِينَ لِيَزْدَادُوا إِيمَانًا مَعَ إِيمَانِهِمْ',
+      note: LocalizedText(
+        en: 'He is the One who sent down deep Sakinah into believing hearts.',
+        ur: 'وہی ہے جس نے مومنوں کے دلوں میں سکینہ (اطمینان) نازل فرمایا۔',
+        ar: 'هو الذي أنزل السكينة في قلوب المؤمنين.',
+      ),
+      surah: 48,
+      ayahs: [4],
+    ),
     RuqyahItem(
       id: 'rs_isra',
       title: LocalizedText(

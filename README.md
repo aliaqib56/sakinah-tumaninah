@@ -3,11 +3,12 @@
 A calm, offline-first **Flutter Android app** uniting:
 - **Morning, Evening & Peace/Relief Adhkar** (tap-to-count, haptics, saved locally)
 - **Ruqyah Shariah** — dedicated sections for **Evil Eye & Hasad**, **Sihr & Sihr-at-Tafreeq**, **Shifa & Sakina**, and **Sunnah Guide** with **3 reciters** (*Mishary Rashid Alafasy*, *Maher Al-Muaiqly*, *Saad Al-Ghamdi*) via verified HTTPS streams from `EveryAyah.com`
-- **Regional Namaz (Prayer) Timings** — **100% offline** astronomical calculation via `adhan` with **Hanafi / Shafi'i** Asr option, 8 calculation methods, 15 offline global city presets, and optional approximate on-device GPS
-- **Digital Tasbeeh Counter** with radial progress, gentle vibration, presets & totals
-- **Zikr-e-Qalbi Sanctuary (Naqshbandi Ahlus-Sunnah)** — always-calm emerald focus timer, breathing prompt, and interactive **Lataif-e-Sitta** map with Adab note
+- **Regional Namaz (Prayer) Timings** — **100% offline** astronomical calculation via `adhan` with **Hanafi / Shafi'i** Asr option, 8 calculation methods, 28 offline global city presets, and optional approximate on-device GPS (accessible from the Home banner or the top AppBar mosque button)
+- **Digital Tasbeeh Counter** with radial progress, gentle vibration, presets, `-1` undo, custom Zikr creator, & totals
+- **Zikr-e-Qalbi Sanctuary (Naqshbandi Ahlus-Sunnah)** — always-calm emerald focus timer, smooth breathing guidance, interactive **Lataif-e-Sitta** chest map, and **Adab** guide sheet
 - **All 3 Languages:** **English (`EN`)**, **Urdu (`اردو`)**, and **Arabic (`العربية`)** with automatic **RTL / LTR** switching
 - **2 Themes:** *Tahajjud Sanctuary* (dark emerald & gold) and *Fajr Mist* (warm light)
+- **Automated Test Suite (`test/`):** Unit tests for prayer calculations, storage, and multilingual data + full end-to-end widget flow tests on a 360×640 viewport.
 
 ---
 

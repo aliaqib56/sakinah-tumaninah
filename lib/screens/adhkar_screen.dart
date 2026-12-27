@@ -8,12 +8,16 @@ import '../models/spiritual_models.dart';
 
 class AdhkarScreen extends StatefulWidget {
   final AppLang lang;
-  final int initialTab;
+  final int requestedTab;
+  final int navNonce;
+  final VoidCallback? onProgressChanged;
 
   const AdhkarScreen({
     super.key,
     required this.lang,
-    this.initialTab = 0,
+    this.requestedTab = 0,
+    this.navNonce = 0,
+    this.onProgressChanged,
   });
 
   @override
@@ -21,8 +25,16 @@ class AdhkarScreen extends StatefulWidget {
 }
 
 class _AdhkarScreenState extends State<AdhkarScreen> {
-  late int _tab = widget.initialTab.clamp(0, 2);
-  bool _showTranslit = true;
+  late int _tab = widget.requestedTab.clamp(0, 2);
+  bool _showTranslit = AppStorage.showTranslit;
+
+  @override
+  void didUpdateWidget(covariant AdhkarScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.navNonce != oldWidget.navNonce) {
+      setState(() => _tab = widget.requestedTab.clamp(0, 2));
+    }
+  }
 
   List<AdhkarItem> get _items => switch (_tab) {
         0 => AdhkarData.morning,
@@ -35,14 +47,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     if (current >= item.target) return;
     HapticFeedback.lightImpact();
     await AppStorage.setAdhkarCount(item.id, current + 1);
-    setState(() {});
+    if (mounted) setState(() {});
+    widget.onProgressChanged?.call();
   }
 
   Future<void> _resetCurrentTab() async {
     for (final item in _items) {
       await AppStorage.setAdhkarCount(item.id, 0);
     }
-    setState(() {});
+    if (mounted) setState(() {});
+    widget.onProgressChanged?.call();
   }
 
   @override
@@ -51,6 +65,9 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final accent = AppTheme.accent(context);
     final soft = AppTheme.softText(context);
     final muted = AppTheme.mutedText(context);
+    final completed = _items
+        .where((i) => AppStorage.getAdhkarCount(i.id) >= i.target)
+        .length;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -58,9 +75,21 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              AppStrings.navAdhkar(l),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.navAdhkar(l),
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  '$completed / ${_items.length} ${AppStrings.done(l)}',
+                  style: TextStyle(fontSize: 12, color: muted),
+                ),
+              ],
             ),
             TextButton(
               onPressed: _resetCurrentTab,
@@ -68,31 +97,56 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         SegmentedButton<int>(
           segments: [
-            ButtonSegment(value: 0, label: Text(AppStrings.morning(l))),
-            ButtonSegment(value: 1, label: Text(AppStrings.evening(l))),
-            ButtonSegment(value: 2, label: Text(AppStrings.peace(l))),
+            ButtonSegment(
+              value: 0,
+              label: Text(
+                AppStrings.morning(l),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ButtonSegment(
+              value: 1,
+              label: Text(
+                AppStrings.evening(l),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ButtonSegment(
+              value: 2,
+              label: Text(
+                AppStrings.peace(l),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
           selected: {_tab},
           onSelectionChanged: (s) => setState(() => _tab = s.first),
         ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          dense: true,
-          title: Text(
-            AppStrings.pick(
-              l,
-              en: 'Show Transliteration',
-              ur: 'رومن تلفظ دکھائیں',
-              ar: 'إظهار النطق اللاتيني',
+        if (l != AppLang.ar)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            dense: true,
+            title: Text(
+              AppStrings.pick(
+                l,
+                en: 'Show Transliteration',
+                ur: 'رومن تلفظ دکھائیں',
+                ar: 'إظهار النطق',
+              ),
+              style: const TextStyle(fontSize: 13),
             ),
-            style: const TextStyle(fontSize: 13),
+            value: _showTranslit,
+            onChanged: (v) async {
+              await AppStorage.setShowTranslit(v);
+              if (mounted) setState(() => _showTranslit = v);
+            },
           ),
-          value: _showTranslit,
-          onChanged: (v) => setState(() => _showTranslit = v),
-        ),
         const SizedBox(height: 6),
         ..._items.map((item) {
           final count = AppStorage.getAdhkarCount(item.id);

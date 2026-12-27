@@ -29,7 +29,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) {
-        _toast('Please enable Location, or pick a city below.');
+        _toast(
+          AppStrings.pick(
+            widget.lang,
+            en: 'Please enable Location, or pick a city below.',
+            ur: 'براہِ کرم لوکیشن آن کریں یا نیچے سے شہر منتخب کریں۔',
+            ar: 'يرجى تفعيل الموقع أو اختيار مدينة من القائمة.',
+          ),
+        );
         return;
       }
       var permission = await Geolocator.checkPermission();
@@ -38,28 +45,49 @@ class _PrayerScreenState extends State<PrayerScreen> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        _toast('Location denied — offline city selector works anytime.');
+        _toast(
+          AppStrings.pick(
+            widget.lang,
+            en: 'Location denied — offline city selector works anytime.',
+            ur: 'لوکیشن کی اجازت نہیں ملی — آپ شہر کی فہرست استعمال کر سکتے ہیں۔',
+            ar: 'تم رفض الموقع — يمكنك اختيار المدينة بدون إنترنت.',
+          ),
+        );
         return;
       }
-      // Low accuracy keeps battery light and privacy protected (no fine GPS needed)
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
           accuracy: LocationAccuracy.low,
         ),
       );
       await AppStorage.saveLocation(
-        name: 'Current Region',
+        name: 'GPS Region',
         lat: pos.latitude,
         lng: pos.longitude,
       );
+      if (!mounted) return;
       setState(() {
-        _city = 'Current Region';
+        _city = 'GPS Region';
         _lat = pos.latitude;
         _lng = pos.longitude;
       });
-      _toast('Updated offline prayer timings for your region.');
+      _toast(
+        AppStrings.pick(
+          widget.lang,
+          en: 'Updated offline prayer timings for your region.',
+          ur: 'آپ کے علاقے کے مطابق اوقاتِ نماز اپڈیٹ ہو گئے۔',
+          ar: 'تم تحديث مواقيت الصلاة لمنطقتك بدون إنترنت.',
+        ),
+      );
     } catch (_) {
-      _toast('Could not read location — choose a city manually.');
+      _toast(
+        AppStrings.pick(
+          widget.lang,
+          en: 'Could not read GPS — choose a city manually.',
+          ur: 'GPS دستیاب نہیں — نیچے سے شہر منتخب کریں۔',
+          ar: 'تعذر تحديد الموقع — اختر مدينة يدوياً.',
+        ),
+      );
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -116,18 +144,8 @@ class _PrayerScreenState extends State<PrayerScreen> {
     ];
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
-        Text(
-          AppStrings.pick(
-            l,
-            en: 'Regional Namaz Timings',
-            ur: 'علاقائی اوقاتِ نماز',
-            ar: 'مواقيت الصلاة حسب منطقتك',
-          ),
-          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 4),
         Text(
           AppStrings.pick(
             l,
@@ -137,7 +155,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
           ),
           style: TextStyle(fontSize: 12, color: muted),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
 
         // Location & Privacy Card
         Card(
@@ -152,7 +170,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '$_city  (${_lat.toStringAsFixed(2)}, ${_lng.toStringAsFixed(2)})',
+                        '$_city (${_lat.toStringAsFixed(2)}, ${_lng.toStringAsFixed(2)})',
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -177,6 +195,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                   initialValue: CitiesData.presets.any((c) => c.name == _city)
                       ? _city
                       : null,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: AppStrings.pick(
                       l,
@@ -196,7 +215,10 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       .map(
                         (c) => DropdownMenuItem(
                           value: c.name,
-                          child: Text('${c.name}, ${c.country}'),
+                          child: Text(
+                            '${c.name}, ${c.country}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
@@ -210,6 +232,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       lng: city.lng,
                     );
                     await AppStorage.setCalcMethod(city.defaultMethod);
+                    if (!mounted) return;
                     setState(() {
                       _city = city.name;
                       _lat = city.lat;
@@ -220,7 +243,9 @@ class _PrayerScreenState extends State<PrayerScreen> {
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
+                  key: ValueKey('method_$_method'),
                   initialValue: _method,
+                  isExpanded: true,
                   decoration: InputDecoration(
                     labelText: AppStrings.pick(
                       l,
@@ -240,17 +265,21 @@ class _PrayerScreenState extends State<PrayerScreen> {
                       .map(
                         (e) => DropdownMenuItem(
                           value: e.key,
-                          child: Text(e.value, style: const TextStyle(fontSize: 13)),
+                          child: Text(
+                            e.value,
+                            style: const TextStyle(fontSize: 13),
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       )
                       .toList(),
                   onChanged: (m) async {
                     if (m == null) return;
                     await AppStorage.setCalcMethod(m);
-                    setState(() => _method = m);
+                    if (mounted) setState(() => _method = m);
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
@@ -263,13 +292,15 @@ class _PrayerScreenState extends State<PrayerScreen> {
                     style: const TextStyle(fontSize: 14),
                   ),
                   subtitle: Text(
-                    _hanafi ? 'Hanafi (standard Ahlus-Sunnah)' : 'Shafi’i / Maliki / Hanbali',
+                    _hanafi
+                        ? 'Hanafi (standard Ahlus-Sunnah)'
+                        : 'Shafi’i / Maliki / Hanbali',
                     style: TextStyle(fontSize: 12, color: muted),
                   ),
                   value: _hanafi,
                   onChanged: (v) async {
                     await AppStorage.setUseHanafi(v);
-                    setState(() => _hanafi = v);
+                    if (mounted) setState(() => _hanafi = v);
                   },
                 ),
               ],

@@ -27,21 +27,28 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Generate Android wrapper if missing (preserves lib/ & manifest)
+      - name: Generate Android wrapper if missing (preserves lib/, manifest, & icons)
         run: |
           if [ ! -f android/gradlew ]; then
+            mkdir -p /tmp/custom_res
             cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml.bak
-            cp android/app/src/main/res/xml/network_security_config.xml /tmp/network_security_config.xml.bak
+            cp analysis_options.yaml /tmp/analysis_options.yaml.bak
+            cp -r android/app/src/main/res/* /tmp/custom_res/
             flutter create --platforms=android --org com.sakinahtumaninah.app --project-name sakinah_tumaninah .
-            mkdir -p android/app/src/main/res/xml
+            rm -f test/widget_test.dart
             cp /tmp/AndroidManifest.xml.bak android/app/src/main/AndroidManifest.xml
-            cp /tmp/network_security_config.xml.bak android/app/src/main/res/xml/network_security_config.xml
+            cp /tmp/analysis_options.yaml.bak analysis_options.yaml
+            mkdir -p android/app/src/main/res
+            cp -r /tmp/custom_res/* android/app/src/main/res/
           fi
 
-      - name: Resolve dependencies & run static checks
+      - name: Resolve dependencies & run static analyzer
         run: |
           flutter pub get
           flutter analyze --no-fatal-infos
+
+      - name: Run full unit & widget test suite
+        run: flutter test --reporter expanded
 
       - name: Build release APK
         run: flutter build apk --release --target-platform android-arm64,android-arm

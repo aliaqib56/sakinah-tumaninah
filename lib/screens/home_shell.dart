@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/app_strings.dart';
 import '../core/app_theme.dart';
+import '../widgets/sanctuary_backdrop.dart';
 import 'adhkar_screen.dart';
 import 'home_screen.dart';
 import 'prayer_screen.dart';
@@ -27,16 +28,58 @@ class HomeShell extends StatefulWidget {
 }
 
 class _HomeShellState extends State<HomeShell> {
+  // 5 spacious bottom tabs (Home, Adhkar, Ruqyah, Tasbeeh, Qalbi).
+  // Namaz Timings opens cleanly via Home card or top AppBar mosque icon.
   int _index = 0;
-  int _adhkarInitialTab = 0;
-  int _ruqyahInitialTab = 0;
+  int _adhkarTab = 0;
+  int _ruqyahTab = 0;
+  int _adhkarNavNonce = 0;
+  int _ruqyahNavNonce = 0;
+  int _refreshNonce = 0;
 
   void _navigateTo(int tab, {int subTab = 0}) {
     setState(() {
       _index = tab;
-      if (tab == 2) _adhkarInitialTab = subTab;
-      if (tab == 3) _ruqyahInitialTab = subTab;
+      if (tab == 1) {
+        _adhkarTab = subTab;
+        _adhkarNavNonce++;
+      }
+      if (tab == 2) {
+        _ruqyahTab = subTab;
+        _ruqyahNavNonce++;
+      }
     });
+  }
+
+  Future<void> _openPrayerTimes() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Directionality(
+          textDirection: AppStrings.isRtl(widget.lang)
+              ? TextDirection.rtl
+              : TextDirection.ltr,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(
+                AppStrings.pick(
+                  widget.lang,
+                  en: 'Regional Namaz Timings',
+                  ur: 'علاقائی اوقاتِ نماز',
+                  ar: 'مواقيت الصلاة',
+                ),
+              ),
+            ),
+            body: SanctuaryBackdrop(
+              child: SafeArea(
+                top: false,
+                child: PrayerScreen(lang: widget.lang),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (mounted) setState(() => _refreshNonce++);
   }
 
   void _cycleLang() {
@@ -51,20 +94,25 @@ class _HomeShellState extends State<HomeShell> {
     final screens = [
       HomeScreen(
         lang: l,
+        refreshNonce: _refreshNonce,
+        onOpenPrayer: _openPrayerTimes,
         onNavigate: _navigateTo,
       ),
-      PrayerScreen(lang: l),
       AdhkarScreen(
-        key: ValueKey('adhkar_$_adhkarInitialTab'),
         lang: l,
-        initialTab: _adhkarInitialTab,
+        requestedTab: _adhkarTab,
+        navNonce: _adhkarNavNonce,
+        onProgressChanged: () => setState(() => _refreshNonce++),
       ),
       RuqyahScreen(
-        key: ValueKey('ruqyah_$_ruqyahInitialTab'),
         lang: l,
-        initialTab: _ruqyahInitialTab,
+        requestedTab: _ruqyahTab,
+        navNonce: _ruqyahNavNonce,
       ),
-      TasbeehScreen(lang: l),
+      TasbeehScreen(
+        lang: l,
+        onCountChanged: () => setState(() => _refreshNonce++),
+      ),
       QalbiScreen(lang: l),
     ];
 
@@ -80,11 +128,21 @@ class _HomeShellState extends State<HomeShell> {
           ),
         ),
         actions: [
+          IconButton(
+            onPressed: _openPrayerTimes,
+            tooltip: AppStrings.navNamaz(l),
+            icon: Icon(
+              Icons.mosque_outlined,
+              color: AppTheme.accent(context),
+              size: 20,
+            ),
+          ),
           TextButton(
             onPressed: _cycleLang,
             style: TextButton.styleFrom(
               foregroundColor: AppTheme.accent(context),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              minimumSize: const Size(40, 36),
             ),
             child: Text(
               AppStrings.code(l),
@@ -103,20 +161,7 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(width: 4),
         ],
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: widget.isDark
-              ? const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    AppTheme.darkBgDeep,
-                    AppTheme.darkBgMid,
-                    AppTheme.darkBgDeep,
-                  ],
-                )
-              : null,
-        ),
+      body: SanctuaryBackdrop(
         child: SafeArea(
           top: false,
           child: IndexedStack(index: _index, children: screens),
@@ -130,11 +175,6 @@ class _HomeShellState extends State<HomeShell> {
             icon: const Icon(Icons.home_outlined),
             selectedIcon: const Icon(Icons.home_rounded),
             label: AppStrings.navHome(l),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.schedule_outlined),
-            selectedIcon: const Icon(Icons.schedule_rounded),
-            label: AppStrings.navNamaz(l),
           ),
           NavigationDestination(
             icon: const Icon(Icons.menu_book_outlined),
